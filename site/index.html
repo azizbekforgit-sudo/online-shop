@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOCTA — step into the night</title>
+<meta name="description" content="A 3D sneaker landing page: spin, scan and customise the pair.">
+<meta name="theme-color" content="#0b0b0f">
+<meta property="og:title" content="NOCTA — step into the night">
+<meta property="og:description" content="A 3D sneaker landing page: spin, scan and customise the pair.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c8ff5a'/%3E%3C/svg%3E">
+<link rel="preload" href="models/shoe.web.glb" as="fetch" crossorigin>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/",
+  "lenis": "./vendor/lenis/lenis.mjs"
+} }
+</script>
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+</head>
+<body>
+<div id="loader" role="status"><span class="loader-logo">NOCTA</span><span class="loader-text" id="loader-text" data-i18n="loader">loading scene…</span><i class="loader-bar"><b id="loader-bar"></b></i></div>
+<div class="progress" id="progress"></div>
+<canvas id="gl" role="img" data-i18n-aria="a11y.canvas" aria-label="3D sneaker"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="#hero" data-goto="#hero">NOCTA<sup>®</sup></a>
+  <nav class="links" aria-label="Main">
+    <a href="#catalog" data-goto="#catalog" data-i18n="nav.catalog">Catalog</a>
+    <a href="#drop" data-goto="#drop" data-i18n="nav.drop">Drop</a>
+    <a href="#size" data-goto="#size" data-i18n="nav.size">Size</a>
+  </nav>
+  <div class="lang" role="group" data-i18n-aria="a11y.lang" aria-label="Language">
+    <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+    <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+  </div>
+  <a class="pill" href="#buy" data-goto="#buy" data-i18n="cta.buy">Buy</a>
+</header>
+<nav class="dots" id="dots" aria-label="Sections"></nav>
+
+<!-- ============ 3D story: the canvas is pinned behind these sections ============ -->
+<main class="story" id="story">
+  <section id="hero" data-beat class="hero">
+    <div class="hero-copy">
+      <div class="kicker" data-i18n="hero.kicker">Night edition · Drop 01</div>
+      <h1 data-i18n-html="hero.title">Step into<br>the night.</h1>
+      <p class="lead" data-i18n="hero.sub">A sneaker that lives in the dark. Spin it, scan it, make it yours.</p>
+      <div class="hero-row">
+        <a class="btn" href="#buy" data-goto="#buy"><span data-i18n="cta.buy">Buy</span> <span class="btn-price" data-price-from></span></a>
+        <span class="scroll-cue"><i></i><span data-i18n="hero.scroll">Scroll</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="turn" data-beat class="right">
+    <div class="card reveal">
+      <div class="kicker" data-i18n="turn.kicker">01 — All sides</div>
+      <h2 data-i18n-html="turn.title">Look from<br>every side.</h2>
+      <p data-i18n="turn.text">No fixed angles. Grab the pair and turn it as long as you like.</p>
+      <div class="hint"><i></i><span data-i18n="turn.hint">Drag to rotate</span></div>
+    </div>
+  </section>
+
+  <section id="scan" data-beat class="scan left">
+    <div class="card reveal sticky">
+      <div class="kicker" data-i18n="scan.kicker">02 — Scan</div>
+      <h2 data-i18n="scan.title">Scan the pair.</h2>
+      <p data-i18n="scan.text">A beam of light travels through the shoe from sole to top. Every layer gets a label.</p>
+      <div class="scan-meter" aria-hidden="true"><b id="scan-meter"></b></div>
+    </div>
+  </section>
+
+  <section id="mat" data-beat class="mat right">
+    <div class="card reveal sticky">
+      <div class="kicker" data-i18n="mat.kicker">03 — Material</div>
+      <h2 data-i18n-html="mat.title">Texture you<br>can almost feel.</h2>
+      <p data-i18n="mat.text">Up close you see the stitching, the grain, the edge of every panel.</p>
+      <div class="stats">
+        <div><b data-count="298">0</b><span data-i18n="stat.w">g weight</span></div>
+        <div><b data-count="8">0</b><span data-i18n="stat.d">mm drop</span></div>
+        <div><b data-count="36">0</b><span data-i18n="stat.f">mm foam</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cfg" data-beat class="cfg left">
+    <div class="card reveal sticky">
+      <div class="kicker" data-i18n="cfg.kicker">04 — Colourway</div>
+      <h2 data-i18n="cfg.title">Make it yours.</h2>
+      <p data-i18n="cfg.text">Pick a colourway. The pair on screen changes right away.</p>
+      <div class="swatches" data-swatches role="group" data-i18n-aria="buy.color" aria-label="Colourway"></div>
+      <div class="cfg-line"><span class="cfg-name" data-color-name></span><span class="cfg-price"><small data-i18n="cfg.price">Price</small> <b data-price></b></span></div>
+    </div>
+  </section>
+
+  <section id="line" data-beat class="line">
+    <div class="line-copy reveal">
+      <div class="kicker" data-i18n="line.kicker">05 — The line</div>
+      <h2 data-i18n-html="line.title">Three moods.<br>One silhouette.</h2>
+      <p data-i18n="line.text">Same pair, three nights. Keep scrolling to choose.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ plain fast HTML from here on (no WebGL cost) ============ -->
+<div class="page">
+  <section id="catalog" class="block" data-beat>
+    <div class="wrap">
+      <div class="kicker" data-i18n="cat.kicker">Catalog</div>
+      <h2 class="big" data-i18n="cat.title">The lineup</h2>
+      <p class="sub" data-i18n="cat.sub">Pick a colourway, then choose a size below.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="drop" class="block drop" data-beat>
+    <div class="wrap drop-grid">
+      <div>
+        <div class="kicker" data-i18n="drop.kicker">Drop 02</div>
+        <h2 class="big" data-i18n="drop.title">Next drop in</h2>
+        <div class="timer" id="timer" role="timer" aria-live="off">
+          <div><b id="t-d">00</b><span data-i18n="drop.d">days</span></div>
+          <div><b id="t-h">00</b><span data-i18n="drop.h">hours</span></div>
+          <div><b id="t-m">00</b><span data-i18n="drop.m">min</span></div>
+          <div><b id="t-s">00</b><span data-i18n="drop.s">sec</span></div>
+        </div>
+      </div>
+      <form id="drop-form" novalidate>
+        <p data-i18n="drop.text">A limited run. Leave your email and we will tell you first.</p>
+        <input id="drop-email" type="email" name="email" autocomplete="email" data-i18n-ph="drop.ph" placeholder="name@email.com" data-i18n-aria="drop.ph" aria-label="Email" required>
+        <button class="btn" type="submit" data-i18n="drop.btn">Notify me</button>
+        <div class="ok" id="drop-ok" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <section id="trust" class="block" data-beat>
+    <div class="wrap">
+      <div class="kicker" data-i18n="tr.kicker">Trust</div>
+      <h2 class="big" data-i18n="tr.title">No surprises.</h2>
+      <div class="trust-grid">
+        <article><i>01</i><h3 data-i18n="tr.1.t">Every pair checked</h3><p data-i18n="tr.1.p">Inspected by hand before it ships.</p></article>
+        <article><i>02</i><h3 data-i18n="tr.2.t">Free size swap</h3><p data-i18n="tr.2.p">Wrong size? Exchange it within 30 days.</p></article>
+        <article><i>03</i><h3 data-i18n="tr.3.t">Fast delivery</h3><p data-i18n="tr.3.p">2–4 days in the city, 5–8 across the country.</p></article>
+        <article><i>04</i><h3 data-i18n="tr.4.t">Pay your way</h3><p data-i18n="tr.4.p">Card or cash on delivery — coming soon.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="size" class="block size" data-beat>
+    <div class="wrap size-grid">
+      <div>
+        <div class="kicker" data-i18n="nav.size">Size</div>
+        <h2 class="big" data-i18n="sz.title">Find your size</h2>
+        <p class="sub" data-i18n="sz.hint">Measure from the heel to the longest toe, standing.</p>
+      </div>
+      <div class="size-tool">
+        <label for="foot"><span data-i18n="sz.label">Foot length</span> <b id="foot-val">26.0 cm</b></label>
+        <input id="foot" type="range" min="22" max="31" step="0.1" value="26">
+        <div class="size-out">
+          <div><span>EU</span><b id="s-eu">41</b></div>
+          <div><span>US</span><b id="s-us">8</b></div>
+          <div><span>UK</span><b id="s-uk">7</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="buy" class="block buy" data-beat>
+    <div class="wrap buy-grid">
+      <div class="buy-visual"><img id="buy-img" alt="" width="720" height="500" hidden><div class="buy-glow" aria-hidden="true"></div></div>
+      <div class="buy-panel">
+        <div class="kicker" data-i18n="buy.kicker">Ready?</div>
+        <h2 class="big" data-i18n-html="buy.title">Take the night<br>home.</h2>
+        <div class="buy-label" data-i18n="buy.color">Colourway</div>
+        <div class="swatches" data-swatches role="group" data-i18n-aria="buy.color" aria-label="Colourway"></div>
+        <div class="buy-label" data-i18n="buy.size">Size (EU)</div>
+        <div class="sizes" id="sizes" role="group" data-i18n-aria="buy.size" aria-label="Size (EU)"></div>
+        <button class="btn btn-xl" id="buy-btn" type="button"></button>
+        <p class="note" data-i18n="buy.note">Demo store: payment is not connected.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="block" data-beat>
+    <div class="wrap faq">
+      <h2 class="big" data-i18n="faq.title">Questions</h2>
+      <div class="faq-list">
+        <details><summary data-i18n="faq.1.q">Is this a real store?</summary><p data-i18n="faq.1.a"></p></details>
+        <details><summary data-i18n="faq.2.q">Where does the 3D model come from?</summary><p data-i18n="faq.2.a"></p></details>
+        <details><summary data-i18n="faq.3.q">Can I pay?</summary><p data-i18n="faq.3.a"></p></details>
+        <details><summary data-i18n="faq.4.q">Which languages?</summary><p data-i18n="faq.4.a"></p></details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <b class="logo">NOCTA<sup>®</sup></b>
+      <p data-i18n="foot">NOCTA is a fictional brand. Learning project, not a real store.</p>
+      <p data-i18n="foot.credit">3D model: “Materials Variants Shoe” © 2021 Shopify, CC BY 4.0.</p>
+    </div>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form method="dialog">
+    <h3 id="dlg-title" data-i18n="dlg.title">Order summary</h3>
+    <div class="dlg-row"><img id="dlg-img" alt="" width="144" height="100"><div><b data-i18n="prod.name">NOCTA N‑01</b><div id="dlg-line"></div><div class="dlg-price" id="dlg-price"></div></div></div>
+    <p data-i18n="dlg.note">This is a demo store — nothing was ordered.</p>
+    <button class="btn" data-i18n="dlg.close">Close</button>
+  </form>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
