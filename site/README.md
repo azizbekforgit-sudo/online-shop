@@ -17,7 +17,7 @@ Open http://localhost:8000 (a static server is required: ES modules and the GLB 
 | Path | What |
 |---|---|
 | `index.html` | markup: 3D story sections + plain HTML sections (catalog, drop, size, buy, FAQ) |
-| `js/scene.js` | the whole 3D scene: model, light, scan beam, camera keyframes per scroll beat, callouts, thumbnails |
+| `js/scene.js` | the whole 3D scene: model, light, scan beam, exploded layers (the GLB is split into its 6 shells at load), camera keyframes per scroll beat, callouts, thumbnails |
 | `js/main.js` | UI: colour/size state, catalog, countdown, marquee, size finder, demo cart |
 | `js/i18n.js` | RU / UZ / EN dictionaries (Uzbek in Latin, `o'` → `oʻ` converted automatically) |
 | `js/scroll.js` | one clock for Lenis + ScrollTrigger + render |

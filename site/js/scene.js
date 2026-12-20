@@ -18,15 +18,28 @@ const BG = '#0b0b0f';
 const SHOE_LENGTH = 4;                              // scene units; the model is normalised to this
 
 // Camera / rig keyframes, one per beat. `shift` pushes the shoe sideways in the frame so it never sits under the text card.
-const BEATS = ['hero', 'turn', 'scan', 'mat', 'cfg', 'line'];
+const BEATS = ['hero', 'turn', 'scan', 'layers', 'mat', 'cfg', 'line'];
 const KEYS = [
-  /* hero */ { rotY: -0.7, dist: 10.5, camY: 0.9, lookX: 0, lookY: 0.7, shift: 0.22, sweepOn: 0, line: 0, pY: -0.17 },
-  /* turn */ { rotY: 0.55, dist: 9.6, camY: 0.7, lookX: 0, lookY: 0.2, shift: -0.2, sweepOn: 0, line: 0, pY: 0.1 },
-  /* scan */ { rotY: 0.0, dist: 9.4, camY: 0.4, lookX: 0, lookY: 0.1, shift: 0.2, sweepOn: 0, line: 0, pY: 0.15 },
-  /* mat  */ { rotY: -0.95, dist: 5.6, camY: 0.9, lookX: -0.4, lookY: 0.35, shift: -0.2, sweepOn: 1, line: 0, pY: 0.12 },
-  /* cfg  */ { rotY: 0.75, dist: 9.6, camY: 0.8, lookX: 0, lookY: 0.2, shift: 0.2, sweepOn: 0, line: 0, pY: 0.15 },
-  /* line */ { rotY: 0.25, dist: 18.5, camY: 1.2, lookX: 0, lookY: -1.5, shift: 0, sweepOn: 0, line: 1, pY: 0.02 },
+  /* hero   */ { rotY: -0.7, dist: 10.5, camY: 0.9, lookX: 0, lookY: 0.7, shift: 0.22, sweepOn: 0, line: 0, explode: 0, pY: -0.17 },
+  /* turn   */ { rotY: 0.55, dist: 9.6, camY: 0.7, lookX: 0, lookY: 0.2, shift: -0.2, sweepOn: 0, line: 0, explode: 0, pY: 0.1 },
+  /* scan   */ { rotY: 0.0, dist: 9.4, camY: 0.4, lookX: 0, lookY: 0.1, shift: 0.2, sweepOn: 0, line: 0, explode: 0, pY: 0.15 },
+  /* layers */ { rotY: -0.5, dist: 12.8, camY: 1.5, lookX: 0, lookY: 1.0, shift: -0.25, sweepOn: 0, line: 0, explode: 1, pY: 0.12 },
+  /* mat    */ { rotY: -0.95, dist: 5.6, camY: 0.9, lookX: -0.4, lookY: 0.35, shift: 0.2, sweepOn: 1, line: 0, explode: 0, pY: 0.12 },
+  /* cfg    */ { rotY: 0.75, dist: 9.6, camY: 0.8, lookX: 0, lookY: 0.2, shift: -0.2, sweepOn: 0, line: 0, explode: 0, pY: 0.15 },
+  /* line   */ { rotY: 0.25, dist: 18.5, camY: 1.2, lookX: 0, lookY: -1.5, shift: 0, sweepOn: 0, line: 1, explode: 0, pY: 0.02 },
 ];
+
+// Exploded view: the GLB is one mesh, but it is made of separate shells (sole, upper, panels, laces, tongue, heel tab).
+// We split it by connected shells at load time. off = how far each part travels (scene units), label = callout.
+const LAYERS = {
+  sole:     { off: [0, -1.0, 0], order: 0, label: { t: 'lab.sole', n: 'lab.sole.n', f: [0.9, 0.55, 0.5], dir: 'right', len: 34 } },
+  upper:    { off: [0, 0, 0], order: 1, label: { t: 'lab.up', n: 'lab.up.n', f: [0.9, 0.35, 0.5], dir: 'right', len: 34 } },
+  'panel+': { off: [0, 0.1, 1.15], order: 2, label: { t: 'lay.panel', n: 'lay.panel.n', f: [0.3, 0.3, 0.5], dir: 'down', len: 46 } },
+  'panel-': { off: [0, 0.1, -1.15], order: 2 },
+  laces:    { off: [0, 0.95, 0], order: 3, label: { t: 'lay.tongue', n: 'lay.tongue.n', f: [0.9, 0.5, 0.5], dir: 'right', len: 34 } },
+  tongue:   { off: [0.1, 1.9, 0], order: 4, label: { t: 'lay.laces', n: 'lay.laces.n', f: [0.5, 0.97, 0.5], dir: 'up', len: 46 } },
+  heel:     { off: [-1.1, 0.45, 0], order: 5, label: { t: 'lay.heel', n: 'lay.heel.n', f: [0.5, 0.7, 0.5], dir: 'up', len: 150 } },
+};
 
 // Scan callouts: anchor = fraction of the shoe's bounding box (x length, y height, z width); thr = beam height at which it appears.
 const LABELS = [
@@ -38,6 +51,47 @@ const LABELS = [
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const damp = (cur, target, lambda, dt) => cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+
+// Group triangles by connected shells (welded by position), classify each shell by where it sits on the shoe.
+function splitShells(geo) {
+  const pos = geo.attributes.position, idx = geo.index.array, n = pos.count;
+  const weld = new Map(), rep = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const key = `${pos.getX(i).toFixed(4)},${pos.getY(i).toFixed(4)},${pos.getZ(i).toFixed(4)}`;
+    if (!weld.has(key)) weld.set(key, i);
+    rep[i] = weld.get(key);
+  }
+  const par = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = find(rep[idx[t]]), b = find(rep[idx[t + 1]]), c = find(rep[idx[t + 2]]);
+    par[b] = a; par[find(c)] = find(a);
+  }
+  geo.computeBoundingBox();
+  const B = geo.boundingBox, TX = B.max.x - B.min.x, TY = B.max.y - B.min.y;
+  const shells = new Map();
+  for (let t = 0; t < idx.length; t += 3) {
+    const id = find(rep[idx[t]]);
+    let sh = shells.get(id);
+    if (!sh) shells.set(id, (sh = { tris: [], min: new THREE.Vector3(1e9, 1e9, 1e9), max: new THREE.Vector3(-1e9, -1e9, -1e9) }));
+    for (let k = 0; k < 3; k++) { const v = idx[t + k]; sh.tris.push(v); sh.min.min(new THREE.Vector3(pos.getX(v), pos.getY(v), pos.getZ(v))); sh.max.max(new THREE.Vector3(pos.getX(v), pos.getY(v), pos.getZ(v))); }
+  }
+  const groups = {};
+  shells.forEach((sh) => {
+    const c = sh.min.clone().add(sh.max).multiplyScalar(0.5);
+    const fx = (c.x - B.min.x) / TX, fy = (c.y - B.min.y) / TY, tris = sh.tris.length / 3;
+    let key;
+    if ((sh.max.x - sh.min.x) > 0.8 * TX && sh.max.y < B.min.y + 0.35 * TY) key = 'sole';
+    else if (tris > 4000) key = 'upper';
+    else if (fx < 0.14) key = 'heel';
+    else if (sh.max.y > B.min.y + 0.9 * TY && tris > 1500) key = 'tongue';
+    else if (Math.abs(c.z) > 0.17 && sh.max.y < B.min.y + 0.55 * TY) key = c.z > 0 ? 'panel+' : 'panel-';
+    else if (tris < 3000 && fx > 0.3 && fy > 0.3) key = 'laces';
+    else key = 'upper';
+    (groups[key] ||= []).push(...sh.tris);
+  });
+  return groups;
+}
 
 export async function initScene({ onProgress = () => {} } = {}) {
   const canvas = document.getElementById('gl');
@@ -101,6 +155,22 @@ export async function initScene({ onProgress = () => {} } = {}) {
   });
   shoeMesh.material = mats[0];
 
+  // split into layer meshes (the original mesh stays, hidden, as the source of the scan ghost / cut cap)
+  const layerParent = shoeMesh.parent;
+  layerParent.updateWorldMatrix(true, false);
+  const kScale = new THREE.Vector3().setFromMatrixScale(layerParent.matrixWorld).x;   // geometry units → scene units
+  const layers = [];
+  const groups = splitShells(shoeMesh.geometry);
+  for (const [key, tris] of Object.entries(groups)) {
+    const cfg = LAYERS[key]; if (!cfg) continue;
+    const g = new THREE.BufferGeometry();
+    for (const name in shoeMesh.geometry.attributes) g.setAttribute(name, shoeMesh.geometry.attributes[name]);
+    g.setIndex(new THREE.BufferAttribute(Uint32Array.from(tris), 1)); g.computeBoundingBox();
+    const m = new THREE.Mesh(g, mats[0]); m.userData.layer = key;
+    layerParent.add(m); layers.push({ key, mesh: m, cfg, off: new THREE.Vector3(...cfg.off).divideScalar(kScale) });
+  }
+  shoeMesh.visible = false; shoeMesh.userData.source = true;
+
   const rig = new THREE.Group(); rig.rotation.order = 'YXZ'; rig.add(pivot); scene.add(rig);
 
   // two flank shoes for the lineup beat (clones share geometry; each gets a different colourway)
@@ -139,15 +209,24 @@ export async function initScene({ onProgress = () => {} } = {}) {
   scene.add(dust);
 
   // ----- callouts -----
-  const callouts = LABELS.map((L) => {
+  const makeCallout = (title, note, dir, len) => {
     const el = document.createElement('div');
-    el.className = 'callout ' + L.dir;
-    el.style.setProperty('--len', L.len + 'px');
-    el.innerHTML = `<span class="tx"><b data-i18n="lab.${L.k}"></b><i data-i18n="lab.${L.k}.n"></i></span>`;
+    el.className = 'callout ' + dir;
+    el.style.setProperty('--len', len + 'px');
+    el.innerHTML = `<span class="tx"><b data-i18n="${title}"></b><i data-i18n="${note}"></i></span>`;
     document.body.appendChild(el); translateNode(el);
+    return el;
+  };
+  const callouts = LABELS.map((L) => {
+    const el = makeCallout(`lab.${L.k}`, `lab.${L.k}.n`, L.dir, L.len);
     return { el, L, w: 0, h: 0, anchor: new THREE.Vector3((L.f[0] - .5) * dim.x, (L.f[1] - .5) * dim.y, (L.f[2] - .5) * dim.z) };
   });
-  const measureLabels = () => requestAnimationFrame(() => callouts.forEach((c) => { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }));
+  const layerCallouts = layers.filter((l) => l.cfg.label).map((l) => {
+    const Lb = l.cfg.label; const bb = l.mesh.geometry.boundingBox;
+    const anchor = new THREE.Vector3(bb.min.x + (bb.max.x - bb.min.x) * Lb.f[0], bb.min.y + (bb.max.y - bb.min.y) * Lb.f[1], bb.min.z + (bb.max.z - bb.min.z) * Lb.f[2]);
+    return { el: makeCallout(Lb.t, Lb.n, Lb.dir, Lb.len), L: Lb, layer: l, anchor, w: 0, h: 0 };
+  });
+  const measureLabels = () => requestAnimationFrame(() => [...callouts, ...layerCallouts].forEach((c) => { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }));
   onLang(measureLabels); measureLabels();
 
   // ----- scroll-driven state: one object, tweened by ScrollTrigger, read by the render loop -----
@@ -187,7 +266,7 @@ export async function initScene({ onProgress = () => {} } = {}) {
     flanks.forEach((g, k) => g.traverse((o) => { if (o.isMesh) o.material = mats[others[k]]; }));
   };
   function setColor(i, animate = true) {
-    color = i; shoeMesh.material = mats[i]; applyFlankColors();
+    color = i; shoeMesh.material = mats[i]; layers.forEach((l) => { l.mesh.material = mats[i]; }); applyFlankColors();
     if (animate && !reduceMotion) gsap.fromTo(pulse, { v: 1 }, { v: 0, duration: 0.9, ease: 'expo.out', overwrite: true });
   }
   applyFlankColors();
@@ -274,6 +353,14 @@ export async function initScene({ onProgress = () => {} } = {}) {
     look.set(S.lookX, S.lookY, 0); camera.lookAt(look);
     camera.setViewOffset(view.w, view.h, -(phone ? 0 : S.shift) * view.w, phone ? S.pY * view.h : 0, view.w, view.h);
 
+    // exploded view: every shell slides along its own direction, staggered bottom → top
+    const wantSide = S.explode > 0.02 ? THREE.DoubleSide : THREE.FrontSide;
+    if (mats[0].side !== wantSide) mats.forEach((m) => { m.side = wantSide; m.needsUpdate = true; });
+    layers.forEach((l) => {
+      const e = smooth(l.cfg.order * 0.07, l.cfg.order * 0.07 + 0.6, S.explode);
+      l.mesh.position.copy(l.off).multiplyScalar(e);
+    });
+
     // callouts follow their points on the shoe
     rig.updateMatrixWorld(true);
     const show = scanning ? 1 : 0;
@@ -287,8 +374,23 @@ export async function initScene({ onProgress = () => {} } = {}) {
       cl.el.style.transform = cl.L.dir === 'up' ? `translate(${x - w / 2}px,${y - h + 5}px)` : `translate(${x - w / 2}px,${y - 5}px)`;
     });
 
+    const lv = smooth(0.7, 0.96, S.explode);
+    layerCallouts.forEach((cl) => {
+      cl.el.style.opacity = lv.toFixed(3);
+      if (lv < 0.01) return;
+      tmp.copy(cl.anchor).applyMatrix4(cl.layer.mesh.matrixWorld).project(camera);
+      const x = (tmp.x * 0.5 + 0.5) * view.w, y = (-tmp.y * 0.5 + 0.5) * view.h;
+      const w = cl.w || 120, h = cl.h || 100;
+      // a label that would run off the right edge (phones) flips to the left of its anchor instead
+      const flipLeft = cl.L.dir === 'right' && x + cl.L.len + w + 14 > view.w;
+      cl.el.classList.toggle('left', flipLeft);
+      cl.el.style.transform = flipLeft ? `translate(${x - cl.L.len - w + 5}px,${y - h / 2}px)` : cl.L.dir === 'right' ? `translate(${x - 5}px,${y - h / 2}px)` : cl.L.dir === 'up' ? `translate(${x - w / 2}px,${y - h + 5}px)` : `translate(${x - w / 2}px,${y - 5}px)`;
+    });
+
     renderer.render(scene, camera);
   });
+
+  window.__scene = { S, layers };   // debugging handle
 
   // ----- thumbnails for the catalogue, rendered once from the same model -----
   async function renderThumbs(w = 720, h = 500) {
