@@ -98,8 +98,8 @@ if (matchMedia('(hover:hover)').matches && !reduceMotion) {
 
 // ---------- drop countdown (a fake deadline kept per visitor) ----------
 let target = 0;
-try { target = +localStorage.getItem('nocta-drop') || 0; } catch { /* ignore */ }
-if (target < Date.now()) { target = Date.now() + (3 * 86400 + 4 * 3600 + 12 * 60) * 1000; try { localStorage.setItem('nocta-drop', target); } catch { /* ignore */ } }
+try { target = +localStorage.getItem('nyxra-drop') || 0; } catch { /* ignore */ }
+if (target < Date.now()) { target = Date.now() + (3 * 86400 + 4 * 3600 + 12 * 60) * 1000; try { localStorage.setItem('nyxra-drop', target); } catch { /* ignore */ } }
 const pad = (n) => String(n).padStart(2, '0');
 function tick() {
   let s = Math.max(0, Math.floor((target - Date.now()) / 1000));

@@ -1,4 +1,4 @@
-// The 3D side of NOCTA: one real-time sneaker (free GLB) driven by scroll.
+// The 3D side of NYXRA: one real-time sneaker (free GLB) driven by scroll.
 // Beats: hero → drag 360° → light-beam scan → macro sweep → colourway picker → three-shoe lineup.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -131,8 +131,13 @@ export async function initScene({ onProgress = () => {} } = {}) {
   const gltfLoader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
   const texLoader = new THREE.TextureLoader(manager);
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  // The model ships as glTF JSON with embedded data (some static hosts do not serve .glb files).
+  const loadShoe = async () => {
+    manager.itemStart('shoe');
+    try { return await gltfLoader.parseAsync(await (await fetch('models/shoe.json')).text(), ''); } finally { manager.itemEnd('shoe'); }
+  };
   const [gltf, ...textures] = await Promise.all([
-    gltfLoader.loadAsync('models/shoe.web.glb'),
+    loadShoe(),
     ...COLORWAYS.map((c) => texLoader.loadAsync(c.tex)),
   ]);
   textures.forEach((tx) => { tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; });

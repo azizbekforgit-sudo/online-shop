@@ -1,4 +1,4 @@
-# NOCTA — 3D sneaker landing (experiment)
+# NYXRA — 3D sneaker landing (experiment)
 
 Plain three.js + GSAP ScrollTrigger + Lenis. No build step, no frameworks, all libraries and fonts are vendored in `vendor/` and `fonts/`.
 Languages: RU / UZ / EN (`js/i18n.js`). Style: **Night Drop** (`css/style.css`). Plan: `../docs/PLAN-3D-LANDING.md`.
@@ -21,7 +21,7 @@ Open http://localhost:8000 (a static server is required: ES modules and the GLB 
 | `js/main.js` | UI: colour/size state, catalog, countdown, marquee, size finder, demo cart |
 | `js/i18n.js` | RU / UZ / EN dictionaries (Uzbek in Latin, `o'` → `oʻ` converted automatically) |
 | `js/scroll.js` | one clock for Lenis + ScrollTrigger + render |
-| `models/` | optimised shoe (`shoe.web.glb`, 0.56 MB) + 3 colourway textures |
+| `models/` | optimised shoe (`shoe.json` = glTF with embedded data, ~0.74 MB; some static hosts do not serve `.glb`) + 3 colourway textures |
 
 ## 3D model licence
 
@@ -32,5 +32,5 @@ the remaining textures were re-encoded to WebP, and the geometry was Meshopt-com
 
 ## Notes
 
-- NOCTA is a fictional brand; nothing is sold, "Buy" opens a demo summary. Specs, prices and delivery terms are placeholders.
+- NYXRA is a fictional brand; nothing is sold, "Buy" opens a demo summary. Specs, prices and delivery terms are placeholders.
 - Tested here with headless Chromium (software GL) on desktop and a 390 px phone viewport; not yet tested on a real phone or GPU.

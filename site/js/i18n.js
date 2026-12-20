@@ -1,7 +1,7 @@
 // RU / UZ / EN. Uzbek is written in Latin script; a straight apostrophe after o/g
 // is converted to the proper modifier letter ʻ (U+02BB) when the dictionary loads.
 const en = {
-  'meta.title': 'NOCTA — step into the night',
+  'meta.title': 'NYXRA — step into the night',
   'meta.desc': 'A 3D sneaker landing page: spin, scan and customise the pair.',
   'loader': 'loading scene…',
   'nav.catalog': 'Catalog', 'nav.drop': 'Drop', 'nav.size': 'Size', 'cta.buy': 'Buy',
@@ -35,7 +35,7 @@ const en = {
   'line.kicker': '06 — The line', 'line.title': 'Three moods.<br>One silhouette.',
   'line.text': 'Same pair, three nights. Keep scrolling to choose.',
   'col.midnight': 'Midnight', 'col.beach': 'Beach', 'col.street': 'Street',
-  'prod.name': 'NOCTA N‑01',
+  'prod.name': 'NYXRA N‑01',
   'cat.kicker': 'Catalog', 'cat.title': 'The lineup', 'cat.sub': 'Pick a colourway, then choose a size below.',
   'cat.select': 'Select', 'cat.selected': 'Selected', 'cat.soon': 'Soon',
   'cat.next': 'N‑02 — next drop', 'cat.nextsub': 'Unlocks with the drop', 'cat.tag': 'Night edition',
@@ -44,7 +44,7 @@ const en = {
   'drop.text': 'A limited run. Leave your email and we will tell you first.',
   'drop.ph': 'name@email.com', 'drop.btn': 'Notify me',
   'drop.ok': '✓ You are on the list. (Demo — nothing was sent.)', 'drop.err': 'Please enter a valid email.',
-  'mq': 'NOCTA · NIGHT EDITION · SPIN · SCAN · WEAR · ',
+  'mq': 'NYXRA · NIGHT EDITION · SPIN · SCAN · WEAR · ',
   'tr.kicker': 'Trust', 'tr.title': 'No surprises.',
   'tr.1.t': 'Every pair checked', 'tr.1.p': 'Inspected by hand before it ships.',
   'tr.2.t': 'Free size swap', 'tr.2.p': 'Wrong size? Exchange it within 30 days.',
@@ -60,12 +60,12 @@ const en = {
   'faq.2.q': 'Where does the 3D model come from?', 'faq.2.a': '“Materials Variants Shoe” © 2021 Shopify, licensed CC BY 4.0, from the Khronos glTF Sample Assets.',
   'faq.3.q': 'Can I pay?', 'faq.3.a': 'Not yet. Checkout is a placeholder.',
   'faq.4.q': 'Which languages?', 'faq.4.a': 'Russian, Uzbek and English — use the switch in the header.',
-  'foot': 'NOCTA is a fictional brand. Learning project, not a real store. Specs, prices and delivery terms are demo.',
+  'foot': 'NYXRA is a fictional brand. Learning project, not a real store. Specs, prices and delivery terms are demo.',
   'foot.credit': '3D model: “Materials Variants Shoe” © 2021 Shopify, CC BY 4.0.',
 };
 
 const ru = {
-  'meta.title': 'NOCTA — шаг в ночь',
+  'meta.title': 'NYXRA — шаг в ночь',
   'meta.desc': '3D-лендинг кроссовок: крути, сканируй и настраивай пару.',
   'loader': 'загрузка сцены…',
   'nav.catalog': 'Каталог', 'nav.drop': 'Дроп', 'nav.size': 'Размер', 'cta.buy': 'Купить',
@@ -99,7 +99,7 @@ const ru = {
   'line.kicker': '06 — Линейка', 'line.title': 'Три настроения.<br>Один силуэт.',
   'line.text': 'Одна пара, три ночи. Листай дальше, чтобы выбрать.',
   'col.midnight': 'Полночь', 'col.beach': 'Пляж', 'col.street': 'Улица',
-  'prod.name': 'NOCTA N‑01',
+  'prod.name': 'NYXRA N‑01',
   'cat.kicker': 'Каталог', 'cat.title': 'Линейка', 'cat.sub': 'Выбери расцветку, затем размер ниже.',
   'cat.select': 'Выбрать', 'cat.selected': 'Выбрано', 'cat.soon': 'Скоро',
   'cat.next': 'N‑02 — следующий дроп', 'cat.nextsub': 'Откроется с дропом', 'cat.tag': 'Ночная серия',
@@ -108,7 +108,7 @@ const ru = {
   'drop.text': 'Ограниченная партия. Оставь почту — сообщим первым.',
   'drop.ph': 'name@email.com', 'drop.btn': 'Сообщить мне',
   'drop.ok': '✓ Ты в списке. (Демо — ничего не отправлено.)', 'drop.err': 'Введи корректный email.',
-  'mq': 'NOCTA · НОЧНАЯ СЕРИЯ · КРУТИ · СКАНИРУЙ · НОСИ · ',
+  'mq': 'NYXRA · НОЧНАЯ СЕРИЯ · КРУТИ · СКАНИРУЙ · НОСИ · ',
   'tr.kicker': 'Доверие', 'tr.title': 'Без сюрпризов.',
   'tr.1.t': 'Каждая пара проверена', 'tr.1.p': 'Осмотр вручную перед отправкой.',
   'tr.2.t': 'Бесплатный обмен размера', 'tr.2.p': 'Не подошёл размер? Обменяем в течение 30 дней.',
@@ -124,12 +124,12 @@ const ru = {
   'faq.2.q': 'Откуда 3D-модель?', 'faq.2.a': '«Materials Variants Shoe» © 2021 Shopify, лицензия CC BY 4.0, из коллекции Khronos glTF Sample Assets.',
   'faq.3.q': 'Можно ли оплатить?', 'faq.3.a': 'Пока нет. Оформление заказа — заглушка.',
   'faq.4.q': 'Какие языки?', 'faq.4.a': 'Русский, узбекский и английский — переключатель в шапке.',
-  'foot': 'NOCTA — вымышленный бренд. Учебный проект, не настоящий магазин. Характеристики, цены и условия доставки — демо.',
+  'foot': 'NYXRA — вымышленный бренд. Учебный проект, не настоящий магазин. Характеристики, цены и условия доставки — демо.',
   'foot.credit': '3D-модель: «Materials Variants Shoe» © 2021 Shopify, CC BY 4.0.',
 };
 
 const uzRaw = {
-  'meta.title': "NOCTA — tunga qadam qo'y",
+  'meta.title': "NYXRA — tunga qadam qo'y",
   'meta.desc': "Krossovkalar uchun 3D lending: aylantir, skanerla va juftlikni sozla.",
   'loader': "sahna yuklanmoqda…",
   'nav.catalog': "Katalog", 'nav.drop': "Drop", 'nav.size': "O'lcham", 'cta.buy': "Sotib olish",
@@ -163,7 +163,7 @@ const uzRaw = {
   'line.kicker': "06 — Liniya", 'line.title': "Uch kayfiyat.<br>Bitta siluet.",
   'line.text': "Bitta juftlik, uch tun. Tanlash uchun pastga aylantir.",
   'col.midnight': "Yarim tun", 'col.beach': "Plyaj", 'col.street': "Ko'cha",
-  'prod.name': "NOCTA N‑01",
+  'prod.name': "NYXRA N‑01",
   'cat.kicker': "Katalog", 'cat.title': "Liniya", 'cat.sub': "Rangni tanla, keyin pastdan o'lchamni.",
   'cat.select': "Tanlash", 'cat.selected': "Tanlandi", 'cat.soon': "Tez orada",
   'cat.next': "N‑02 — keyingi drop", 'cat.nextsub': "Drop bilan ochiladi", 'cat.tag': "Tungi seriya",
@@ -172,7 +172,7 @@ const uzRaw = {
   'drop.text': "Cheklangan partiya. Emailingni qoldir — birinchi bo'lib xabar beramiz.",
   'drop.ph': "name@email.com", 'drop.btn': "Xabar ber",
   'drop.ok': "✓ Ro'yxatdasan. (Demo — hech narsa yuborilmadi.)", 'drop.err': "To'g'ri email kiriting.",
-  'mq': "NOCTA · TUNGI SERIYA · AYLANTIR · SKANERLA · KIY · ",
+  'mq': "NYXRA · TUNGI SERIYA · AYLANTIR · SKANERLA · KIY · ",
   'tr.kicker': "Ishonch", 'tr.title': "Kutilmagan hodisalarsiz.",
   'tr.1.t': "Har bir juftlik tekshirilgan", 'tr.1.p': "Jo'natishdan oldin qo'lda ko'rikdan o'tadi.",
   'tr.2.t': "O'lchamni bepul almashtirish", 'tr.2.p': "O'lcham mos kelmadimi? 30 kun ichida almashtiramiz.",
@@ -188,7 +188,7 @@ const uzRaw = {
   'faq.2.q': "3D model qayerdan?", 'faq.2.a': "“Materials Variants Shoe” © 2021 Shopify, CC BY 4.0 litsenziyasi, Khronos glTF Sample Assets to'plamidan.",
   'faq.3.q': "To'lov qilsa bo'ladimi?", 'faq.3.a': "Hozircha yo'q. Buyurtma berish — vaqtinchalik.",
   'faq.4.q': "Qaysi tillar?", 'faq.4.a': "Rus, o'zbek va ingliz — sarlavhadagi tugma orqali.",
-  'foot': "NOCTA — xayoliy brend. O'quv loyiha, haqiqiy do'kon emas. Xususiyatlar, narxlar va yetkazish shartlari — demo.",
+  'foot': "NYXRA — xayoliy brend. O'quv loyiha, haqiqiy do'kon emas. Xususiyatlar, narxlar va yetkazish shartlari — demo.",
   'foot.credit': "3D model: “Materials Variants Shoe” © 2021 Shopify, CC BY 4.0.",
 };
 const uz = Object.fromEntries(Object.entries(uzRaw).map(([k, v]) => [k, v.replace(/([oOgG])'/g, '$1\u02BB')]));
@@ -228,13 +228,13 @@ export function setLang(l, persist = true) {
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.desc'));
   translateNode();
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  if (persist) try { localStorage.setItem('nocta-lang', l); } catch { /* private mode */ }
+  if (persist) try { localStorage.setItem('nyxra-lang', l); } catch { /* private mode */ }
   subs.forEach((fn) => fn(l));
 }
 
 export function initLang() {
   let l = null;
-  try { l = localStorage.getItem('nocta-lang'); } catch { /* ignore */ }
+  try { l = localStorage.getItem('nyxra-lang'); } catch { /* ignore */ }
   if (!l) {
     const n = (navigator.language || 'en').slice(0, 2).toLowerCase();
     l = DICT[n] ? n : 'en';
