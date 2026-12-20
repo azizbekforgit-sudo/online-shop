@@ -2,16 +2,16 @@
 // Beats: hero → drag 360° → light-beam scan → macro sweep → colourway picker → three-shoe lineup.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GEOMETRY, TEXTURES } from '../models/shoe-data.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { gsap, ScrollTrigger, reduceMotion } from './scroll.js';
 import { translateNode, onLang } from './i18n.js';
 
 // The glTF colour textures were split out of the original file (see docs/PLAN-3D-LANDING.md §7).
 export const COLORWAYS = [
-  { id: 'midnight', tex: 'models/shoe-midnight.webp', css: '#2a9bd6' },
-  { id: 'beach', tex: 'models/shoe-beach.webp', css: '#e3a9a6' },
-  { id: 'street', tex: 'models/shoe-street.webp', css: '#ff4050' },
+  { id: 'midnight', css: '#2a9bd6' },
+  { id: 'beach', css: '#e3a9a6' },
+  { id: 'street', css: '#ff4050' },
 ];
 const LIME = new THREE.Color('#c8ff5a');
 const BG = '#0b0b0f';
@@ -128,19 +128,29 @@ export async function initScene({ onProgress = () => {} } = {}) {
   // ----- load the shoe + 3 colour textures with one real progress bar -----
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_url, loaded, total) => onProgress(loaded / total);
-  const gltfLoader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+  const gltfLoader = new GLTFLoader(manager);
   const texLoader = new THREE.TextureLoader(manager);
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  // The model ships as glTF JSON with embedded data (some static hosts do not serve .glb files).
-  const loadShoe = async () => {
+  // Everything is bundled as JS (base64): no fetch(), no blob:, no .glb/.webp files, no WebAssembly.
+  // That keeps the model loading on locked-down hosts (strict CSP, static hosts that only serve scripts).
+  const loadShoe = () => new Promise((resolve, reject) => {
     manager.itemStart('shoe');
-    try { return await gltfLoader.parseAsync(await (await fetch('models/shoe.json')).text(), ''); } finally { manager.itemEnd('shoe'); }
+    const bin = atob(GEOMETRY); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    gltfLoader.parse(bytes.buffer, '', (g) => { manager.itemEnd('shoe'); resolve(g); }, (e) => { manager.itemEnd('shoe'); reject(e); });
+  });
+  const loadImg = (uri) => new Promise((resolve, reject) => {
+    const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error('texture decode failed'));
+    manager.itemStart(uri.slice(-24)); img.src = uri;
+  }).finally(() => manager.itemEnd(uri.slice(-24)));
+  const toTex = async (uri, srgb) => {
+    const tx = new THREE.Texture(await loadImg(uri)); tx.flipY = false; tx.needsUpdate = true; tx.anisotropy = maxAniso;
+    tx.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; return tx;
   };
-  const [gltf, ...textures] = await Promise.all([
-    loadShoe(),
-    ...COLORWAYS.map((c) => texLoader.loadAsync(c.tex)),
+  const [gltf, orm, normalTex, ...textures] = await Promise.all([
+    loadShoe(), toTex(TEXTURES.orm, false), toTex(TEXTURES.normal, false),
+    ...COLORWAYS.map((c) => toTex(TEXTURES[c.id], true)),
   ]);
-  textures.forEach((tx) => { tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; });
 
   let shoeMesh = null;
   gltf.scene.traverse((o) => { if (o.isMesh && !shoeMesh) shoeMesh = o; });
@@ -155,7 +165,8 @@ export async function initScene({ onProgress = () => {} } = {}) {
   const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);   // keeps everything BELOW y = constant
   const mats = COLORWAYS.map((_, i) => {
     const m = shoeMesh.material.clone();
-    m.map = textures[i]; m.clippingPlanes = [plane]; m.needsUpdate = true;
+    m.map = textures[i]; m.aoMap = m.roughnessMap = m.metalnessMap = orm; m.normalMap = normalTex;
+    m.metalness = 1; m.roughness = 1; m.clippingPlanes = [plane]; m.needsUpdate = true;
     return m;
   });
   shoeMesh.material = mats[0];
